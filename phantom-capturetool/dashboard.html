@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhantomCapture | Launch Pad</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* ============================================
+           🎯 PHANTOMCAPTURE DASHBOARD — ENHANCED THEME
+           Dark/Light with seamless neon aesthetic
+           ============================================ */
+
+        /* --- Root Variables (Dark Default) --- */
+        :root {
+            --accent-green: #00ff88;
+            --accent-glow: rgba(0, 255, 136, 0.25);
+            --accent-glow-strong: rgba(0, 255, 136, 0.5);
+            --bg-primary: #0a0e17;
+            --bg-panel: rgba(12, 20, 35, 0.85);
+            --bg-card: rgba(16, 26, 45, 0.6);
+            --text-primary: #e0e6f0;
+            --text-muted: #6b7a8f;
+            --border-color: rgba(0, 255, 136, 0.12);
+            --border-hover: rgba(0, 255, 136, 0.3);
+            --font-mono: 'Courier New', monospace;
+            --transition-speed: 0.4s;
+        }
+
+        /* --- Light Mode Variables --- */
+        body.light-mode {
+            --accent-green: #00a85a;
+            --accent-glow: rgba(0, 168, 90, 0.2);
+            --accent-glow-strong: rgba(0, 168, 90, 0.4);
+            --bg-primary: #f0f2f5;
+            --bg-panel: rgba(255, 255, 255, 0.88);
+            --bg-card: rgba(255, 255, 255, 0.75);
+            --text-primary: #1a1a2e;
+            --text-muted: #6b7280;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --border-hover: rgba(0, 168, 90, 0.3);
+        }
+
+        /* --- Base Overrides --- */
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, rgba(12, 20, 35, 0.95), rgba(10, 14, 23, 0.9));
+            border-bottom: 1px solid var(--border-color);
+            transition: all var(--transition-speed);
+        }
+        body.light-mode .navbar {
+            background: linear-gradient(135deg, #ffffff, #f0f2f5);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .page-title { color: var(--accent-green); text-shadow: 0 0 20px var(--accent-glow); }
+        .page-subtitle { color: var(--text-muted); }
+
+        /* --- Panels --- */
+        .panel-left, .panel-right, .captured-data {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+        }
+        .panel-left:hover, .panel-right:hover, .captured-data:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        .panel-left::after, .panel-right::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(0, 255, 136, 0.02), transparent 60%);
+            pointer-events: none;
+        }
+
+        .panel-left h2, .panel-right h2, .captured-data h2 {
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel-left h2::before, .panel-right h2::before, .captured-data h2::before {
+            content: '⦿';
+            color: var(--accent-green);
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* --- Corner Glows --- */
+        .corner-glow {
+            position: absolute;
+            width: 80px; height: 80px;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        .corner-glow.tl { top: -1px; left: -1px; background: radial-gradient(circle at 0% 0%, var(--accent-green), transparent 70%); }
+        .corner-glow.tr { top: -1px; right: -1px; background: radial-gradient(circle at 100% 0%, var(--accent-green), transparent 70%); }
+        .corner-glow.bl { bottom: -1px; left: -1px; background: radial-gradient(circle at 0% 100%, var(--accent-green), transparent 70%); }
+        .corner-glow.br { bottom: -1px; right: -1px; background: radial-gradient(circle at 100% 100%, var(--accent-green), transparent 70%); }
+
+        /* --- Template Cards --- */
+        .template-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .template-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 50% 30%, rgba(0, 255, 136, 0.04), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .template-card:hover::before { opacity: 1; }
+        .template-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.1);
+        }
+        .template-card.selected {
+            border: 2px solid var(--accent-green);
+            box-shadow: 0 0 25px var(--accent-glow);
+        }
+        .template-card.selected .template-icon {
+            filter: drop-shadow(0 0 15px var(--accent-glow-strong));
+            transform: scale(1.1);
+        }
+        .template-card h3 { color: var(--text-primary); transition: color var(--transition-speed); }
+        .template-card p { color: var(--text-muted); }
+        .template-card .status-badge.ready {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        /* --- Generator Inputs --- */
+        .generator-box .input-group label {
+            color: var(--text-primary);
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .generator-box .input-group label::before {
+            content: '◆';
+            font-size: 8px;
+            color: var(--accent-green);
+            opacity: 0.7;
+        }
+        .generator-box .input-group input,
+        .generator-box .input-group select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+        body.light-mode .generator-box .input-group input,
+        body.light-mode .generator-box .input-group select {
+            background: #f5f7fa;
+            border-color: rgba(0, 0, 0, 0.15);
+            color: #1a1a2e;
+        }
+        .generator-box .input-group input:focus,
+        .generator-box .input-group select:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 20px var(--accent-glow), inset 0 0 10px rgba(0,255,136,0.03);
+            transform: translateY(-1px);
+        }
+        .generator-box .input-group select option {
+            background: #1a1a2e;
+            color: #e0e6f0;
+        }
+        body.light-mode .generator-box .input-group select option {
+            background: #fff;
+            color: #1a1a2e;
+        }
+
+        #selectedTemplate {
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--accent-green) !important;
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+        #selectedTemplate[value="None Selected"] {
+            color: var(--text-muted) !important;
+            text-shadow: none;
+        }
+
+        .tunnel-options label { color: var(--text-primary); font-weight: 600; }
+        .tunnel-options select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        body.light-mode .tunnel-options select {
+            background: #f5f7fa;
+            color: #1a1a2e;
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+        .tunnel-options select:hover { border-color: var(--accent-green); }
+
+        /* --- Generate Button --- */
+        #generateBtn {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 255, 136, 0.05));
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            letter-spacing: 2px;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-speed);
+        }
+        body.light-mode #generateBtn {
+            background: linear-gradient(135deg, #00cc6a, #00a85a);
+            color: #fff;
+            border: none;
+        }
+        #generateBtn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        #generateBtn:hover::after { left: 100%; }
+        #generateBtn:hover {
+            box-shadow: 0 0 30px var(--accent-glow), inset 0 0 30px rgba(0,255,136,0.05);
+            transform: translateY(-2px);
+        }
+        #generateBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* --- Results Box --- */
+        .results-box {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05), rgba(0, 255, 136, 0.01));
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            box-shadow: 0 0 40px var(--accent-glow), inset 0 0 40px rgba(0,255,136,0.02);
+            animation: resultsAppear 0.6s ease;
+        }
+        body.light-mode .results-box {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 200, 100, 0.3);
+        }
+        @keyframes resultsAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .results-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-green), transparent);
+        }
+        .results-box .label { color: var(--text-muted); }
+        .results-box h3 { color: var(--accent-green); }
+
+        .copy-field input {
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: rgba(0, 255, 136, 0.03) !important;
+            border-color: rgba(0, 255, 136, 0.2) !important;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+        body.light-mode .copy-field input {
+            background: rgba(0, 200, 100, 0.03) !important;
+            color: #1a1a2e;
+        }
+        .copy-field input:focus {
+            border-color: var(--accent-green) !important;
+            box-shadow: 0 0 15px var(--accent-glow) !important;
+        }
+        .copy-btn {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            color: var(--accent-green);
+            transition: all 0.3s;
+        }
+        .copy-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .instructions-text {
+            background: rgba(0, 255, 136, 0.03);
+            padding: 12px 16px;
+            border-radius: 6px;
+            border-left: 2px solid rgba(0, 255, 136, 0.3);
+            color: var(--text-primary);
+            line-height: 2.2;
+        }
+
+        /* --- QR Container --- */
+        .qr-container {
+            background: rgba(255,255,255,0.05) !important;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0, 255, 136, 0.2) !important;
+            box-shadow: 0 0 30px var(--accent-glow), inset 0 0 30px rgba(0,255,136,0.02);
+            border-radius: 12px !important;
+            padding: 20px !important;
+            transition: all var(--transition-speed);
+            margin: 10px auto !important;
+            display: inline-block;
+        }
+        body.light-mode .qr-container {
+            background: rgba(255,255,255,0.9) !important;
+            border-color: rgba(0, 200, 100, 0.3) !important;
+        }
+        .qr-container:hover {
+            border-color: rgba(0, 255, 136, 0.5) !important;
+            box-shadow: 0 0 50px var(--accent-glow);
+            transform: scale(1.02);
+        }
+        .qr-container img {
+            border-radius: 8px;
+            filter: drop-shadow(0 0 10px var(--accent-glow));
+            max-width: 200px;
+        }
+
+        #serverStatus.green { color: var(--accent-green); text-shadow: 0 0 10px var(--accent-glow); }
+
+        /* --- Captured Data Table --- */
+        .captured-data::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-green), transparent);
+            opacity: 0.5;
+        }
+
+        #captureTable {
+            border-collapse: separate;
+            border-spacing: 0 2px;
+            color: var(--text-primary);
+        }
+        #captureTable thead th {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(0, 255, 136, 0.02)) !important;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2) !important;
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 14px 10px !important;
+            position: sticky;
+            top: 0;
+        }
+        body.light-mode #captureTable thead th {
+            background: linear-gradient(135deg, rgba(0, 200, 100, 0.1), rgba(0, 200, 100, 0.03)) !important;
+            color: #1a1a2e;
+        }
+        #captureTable tbody tr td {
+            background: rgba(0, 255, 136, 0.01);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 12px 10px !important;
+            transition: all 0.3s;
+            color: var(--text-primary);
+        }
+        body.light-mode #captureTable tbody tr td {
+            background: rgba(255, 255, 255, 0.5);
+            color: #333;
+        }
+        #captureTable tbody tr:hover td {
+            background: rgba(0, 255, 136, 0.06) !important;
+        }
+        #captureTable tbody tr:hover { transform: scale(1.002); }
+
+        .capture-row-new td {
+            animation: newRowFlash 1.5s ease;
+        }
+        @keyframes newRowFlash {
+            0% { background: rgba(0, 255, 136, 0.25); }
+            100% { background: transparent; }
+        }
+
+        .empty-state .blink {
+            color: var(--text-muted);
+            letter-spacing: 3px;
+        }
+
+        .data-controls .btn-small {
+            background: rgba(0, 255, 136, 0.03);
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+        body.light-mode .data-controls .btn-small {
+            background: rgba(0, 200, 100, 0.05);
+            border-color: rgba(0, 200, 100, 0.2);
+            color: #1a1a2e;
+        }
+        .data-controls .btn-small:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .capture-count {
+            background: rgba(0, 255, 136, 0.03);
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+            font-weight: 600;
+            letter-spacing: 2px;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        body.light-mode .capture-count {
+            background: rgba(0, 200, 100, 0.08);
+            border-color: rgba(0, 200, 100, 0.2);
+            color: #1a1a2e;
+        }
+
+        .status-text { color: var(--text-muted); }
+        body.light-mode .status-text { color: #1a1a2e; }
+
+        /* --- Theme Toggle --- */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            margin-right: 12px;
+        }
+        .theme-toggle:hover {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+        body.light-mode .theme-toggle {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        /* --- Target Modal (Circular Glowing) --- */
+        .target-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 10, 20, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 99998;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.4s ease;
+        }
+        .target-modal-overlay.active { display: flex; }
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .target-modal {
+            position: relative;
+            width: 420px;
+            max-width: 92vw;
+            background: radial-gradient(circle at 30% 20%, rgba(0, 255, 136, 0.05), rgba(10, 10, 15, 0.98));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50% / 40%;
+            padding: 50px 40px 40px;
+            text-align: center;
+            box-shadow: 
+                0 0 60px rgba(0, 255, 136, 0.15),
+                0 0 120px rgba(0, 255, 136, 0.05),
+                inset 0 0 60px rgba(0, 255, 136, 0.03);
+            animation: modalPulse 3s infinite alternate;
+        }
+        body.light-mode .target-modal {
+            background: radial-gradient(circle at 30% 20%, rgba(0, 200, 100, 0.05), #ffffff);
+        }
+        @keyframes modalPulse {
+            0%   { box-shadow: 0 0 40px rgba(0, 255, 136, 0.1), 0 0 80px rgba(0, 255, 136, 0.03); }
+            100% { box-shadow: 0 0 80px rgba(0, 255, 136, 0.25), 0 0 160px rgba(0, 255, 136, 0.08); }
+        }
+        .target-modal::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50% / 40%;
+    padding: 2px;
+    background: conic-gradient(from 0deg, transparent, rgba(0,255,136,0.3), transparent, rgba(0,255,136,0.5), transparent);
+
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);  /* ✅ add this */
+
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    animation: rotateBorder 4s linear infinite;
+}
+        @keyframes rotateBorder {
+            to { transform: rotate(360deg); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 25px;
+            background: none;
+            border: none;
+            color: rgba(0, 255, 136, 0.6);
+            font-size: 22px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            transition: all 0.3s;
+        }
+        .modal-close:hover {
+            color: var(--accent-green);
+            text-shadow: 0 0 15px var(--accent-glow-strong);
+            transform: rotate(90deg);
+        }
+        .modal-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.1);
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .modal-title {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            color: var(--accent-green);
+            text-shadow: 0 0 20px var(--accent-glow-strong);
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+        }
+        .modal-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        .modal-details {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        .modal-detail-item { text-align: center; }
+        .modal-detail-item .num {
+            font-size: 18px;
+            color: var(--accent-green);
+            font-family: var(--font-mono);
+            font-weight: 700;
+        }
+        .modal-detail-item .lbl {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .modal-btn {
+            margin-top: 15px;
+            padding: 12px 40px;
+            background: transparent;
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            border-radius: 30px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-green);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .modal-btn:hover::before { opacity: 0.1; }
+        .modal-btn:hover {
+            box-shadow: 0 0 30px var(--accent-glow-strong), inset 0 0 30px rgba(0,255,136,0.05);
+            transform: scale(1.03);
+        }
+
+        /* --- History / Analytics Section --- */
+        .history-section {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            transition: all var(--transition-speed);
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .analytics-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .analytics-card:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .analytics-card .a-num {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-green);
+            font-family: var(--font-mono);
+        }
+        .analytics-card .a-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .history-section h3 {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--accent-green);
+            letter-spacing: 1px;
+        }
+        .history-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .history-item:hover {
+            background: rgba(0, 255, 136, 0.05);
+            border-color: rgba(0, 255, 136, 0.15);
+        }
+        .history-item .h-info .h-name {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .history-item .h-info .h-time {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+        .history-item .h-status {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        .history-empty {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* --- Report Modal --- */
+        .report-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 10, 20, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 99999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.4s ease;
+        }
+        .report-modal-overlay.active { display: flex; }
+        .report-modal {
+            width: 700px;
+            max-width: 92vw;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #1a1a2e;
+            border: 1px solid rgba(0, 255, 136, 0.25);
+            border-radius: 16px;
+            padding: 30px 35px;
+            box-shadow: 0 0 60px var(--accent-glow);
+            animation: modalSlideUp 0.4s ease;
+        }
+        body.light-mode .report-modal {
+            background: #ffffff;
+            border-color: rgba(0, 200, 100, 0.3);
+            color: #1a1a2e;
+        }
+        @keyframes modalSlideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .report-header h2 {
+            font-family: var(--font-mono);
+            color: var(--accent-green);
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+        .report-close {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        body.light-mode .report-close { color: rgba(0,0,0,0.4); }
+        .report-close:hover { color: var(--accent-green); transform: rotate(90deg); }
+        .report-body { color: #e0e0e0; font-size: 14px; line-height: 1.7; }
+        body.light-mode .report-body { color: #333; }
+        .report-body table th {
+            background: rgba(0, 255, 136, 0.08);
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        body.light-mode .report-body table th { background: rgba(0, 200, 100, 0.1); }
+        .report-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+        }
+        body.light-mode .report-meta { background: rgba(0,0,0,0.03); }
+        .report-meta-item .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.4);
+        }
+        body.light-mode .report-meta-item .label { color: #888; }
+        .report-meta-item .value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+        body.light-mode .report-meta-item .value { color: #1a1a2e; }
+        .report-actions .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            background: transparent;
+            color: var(--accent-green);
+        }
+        body.light-mode .report-actions .btn {
+            color: #00a85a;
+            border-color: rgba(0, 200, 100, 0.4);
+        }
+        .report-actions .btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .report-actions .btn.primary {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #0a0a0f;
+            border: none;
+        }
+        body.light-mode .report-actions .btn.primary {
+            background: linear-gradient(135deg, #00cc6a, #00a85a);
+            color: #fff;
+        }
+        .report-actions .btn.primary:hover {
+            box-shadow: 0 0 30px var(--accent-glow-strong);
+            transform: translateY(-2px);
+        }
+
+        /* --- Footer --- */
+        footer .footer-content {
+            border-top: 1px solid var(--border-color);
+            transition: all var(--transition-speed);
+        }
+        body.light-mode footer .footer-content {
+            border-top-color: rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode footer .footer-links a { color: #555; }
+        body.light-mode .footer-bottom { color: #666; }
+
+        /* --- Loader --- */
+        .cyber-loader {
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        body.light-mode .cyber-loader {
+            background: rgba(240, 242, 245, 0.95);
+        }
+        .cyber-loader .loading-text {
+            color: var(--accent-green);
+            font-family: var(--font-mono);
+            letter-spacing: 3px;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .target-modal {
+                width: 90%;
+                padding: 40px 20px 30px;
+                border-radius: 30px;
+            }
+            .target-modal::before { border-radius: 30px; }
+            .modal-icon { width: 60px; height: 60px; }
+            .modal-icon svg { width: 36px; height: 36px; }
+            .modal-title { font-size: 18px; }
+            .analytics-bar { grid-template-columns: repeat(2, 1fr); }
+            .report-meta { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            .report-modal, .report-modal * { visibility: visible; }
+            .report-modal {
+                position: absolute; left: 0; top: 0;
+                width: 100%; max-height: none;
+                overflow: visible;
+                background: #fff !important; color: #000 !important;
+                border: none !important; box-shadow: none !important;
+            }
+            .report-close, .report-actions .btn { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Canvas (from style.css) -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- ===== TARGET PREVIEW MODAL ===== -->
+    <div class="target-modal-overlay" id="targetModal">
+        <div class="target-modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-icon" id="modalIcon"></div>
+            <div class="modal-title" id="modalTitle">Instagram</div>
+            <div class="modal-subtitle" id="modalSubtitle">Login Page Clone • Ready to Deploy</div>
+            <div class="modal-details">
+                <div class="modal-detail-item">
+                    <span class="num" id="modalFields">2</span>
+                    <span class="lbl">Fields</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="num" id="modalStatus">✓</span>
+                    <span class="lbl">Status</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="num" id="modalCaptures">0</span>
+                    <span class="lbl">Captures</span>
+                </div>
+            </div>
+            <button class="modal-btn" onclick="confirmTarget()">⏎ SELECT & PROCEED</button>
+        </div>
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="brand-icon">☠</span>
+                <span class="brand-text">PhantomCapture</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html" class="active">Launch Pad</a>
+                <a href="about.html">Team</a>
+            </div>
+            <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                <span class="icon" id="themeIcon">☀️</span>
+                <span id="themeLabel">Light</span>
+            </div>
+            <div class="status-indicator">
+                <span class="dot green"></span>
+                <span class="status-text">ACTIVE</span>
+            </div>
+        </nav>
+    </header>
+
+    <section class="dashboard">
+        <h1 class="page-title">// LAUNCH_PAD</h1>
+        <p class="page-subtitle">Security Assessment Control Center</p>
+
+        <!-- Template Selection -->
+        <div class="control-panel">
+            <div class="panel-left">
+                <div class="corner-glow tl"></div>
+                <div class="corner-glow bl"></div>
+                <h2>① Select Target Platform</h2>
+                <div class="template-grid">
+                    <div class="template-card" data-template="instagram">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#E4405F"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                        </div>
+                        <h3>Instagram</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="snapchat">
+                        <div class="template-icon">
+                            <img src="https://cdn.simpleicons.org/snapchat" alt="Snapchat" width="48" height="48">
+                        </div>
+                        <h3>Snapchat</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="amazon">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#FF9900"><path d="M13.483 0a.43.43 0 0 0-.166.05L.766 6.334a.43.43 0 0 0-.236.39v10.553a.43.43 0 0 0 .236.39l12.55 6.283a.43.43 0 0 0 .39 0l12.55-6.283a.43.43 0 0 0 .236-.39V6.723a.43.43 0 0 0-.236-.39L13.65.05A.43.43 0 0 0 13.483 0zm-1.127 2.348l9.57 4.79-9.57 4.79-9.57-4.79 9.57-4.79zm-10.3 6.26l9.87 4.94v8.46l-9.87-4.94V8.608zm11.56 4.94l9.87-4.94v8.46l-9.87 4.94V13.55z"/></svg>
+                        </div>
+                        <h3>Amazon</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="flipkart">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#2874F0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.41-.88.03-.24.37-.49 1.02-.74 3.99-1.74 6.66-2.89 8.01-3.45 3.82-1.6 4.61-1.88 5.13-1.88.11 0 .37.03.53.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg>
+                        </div>
+                        <h3>Flipkart</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="facebook">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </div>
+                        <h3>Facebook</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="linkedin">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                        </div>
+                        <h3>LinkedIn</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="netflix">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#E50914"><path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24h-.038c-1.502 0-2.997.382-4.677.962zM9.278 0L.042 23.626c2.978-.594 5.925-1.277 8.903-1.962C6.899 13.627 5.208 7.252 5.034 0h4.244zm5.348 0c-.2 4.084-.372 8.165-.514 12.246 1.17 4.474 2.295 8.66 3.46 13.38 3.14-.586 6.28-1.272 9.42-1.96-.02-.003-6.49-20.627-6.51-20.666h-5.856z"/></svg>
+                        </div>
+                        <h3>Netflix</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                    <div class="template-card" data-template="telegram">
+                        <div class="template-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="#0088cc"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.24-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 7-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                        </div>
+                        <h3>Telegram</h3>
+                        <p>Login page clone</p>
+                        <span class="status-badge ready">Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-right">
+                <div class="corner-glow tr"></div>
+                <div class="corner-glow br"></div>
+                <h2>② Generate Attack Vector</h2>
+                <div class="generator-box">
+                    <div class="input-group">
+                        <label>Selected Template:</label>
+                        <input type="text" id="selectedTemplate" value="None Selected" readonly>
+                    </div>
+                    <div class="input-group">
+                        <label>Masked Display URL:</label>
+                        <input type="text" id="maskedUrl" placeholder="e.g., instagram-login.verification.com" value="secure-login.verify-account.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Redirection URL (after capture):</label>
+                        <input type="text" id="redirectUrl" placeholder="Where victim goes after login">
+                    </div>
+                    <div class="input-group">
+                        <label>Your Server Port:</label>
+                        <input type="number" id="serverPort" value="8080" min="1024" max="65535">
+                    </div>
+                    <div class="tunnel-options">
+                        <label>Tunnel Service:</label>
+                        <select id="tunnelService">
+                            <option value="ngrok">Ngrok (Recommended)</option>
+                            <option value="cloudflared">Cloudflared Tunnel</option>
+                            <option value="serveo">Serveo SSH Tunnel</option>
+                            <option value="local">Localhost Only (Demo)</option>
+                        </select>
+                    </div>
+                    <button id="generateBtn" class="btn btn-primary btn-full">▶ Generate Campaign</button>
+                </div>
+
+                <!-- Results -->
+                <div id="results" class="results-box" style="display:none;">
+                    <h3>③ Campaign Active</h3>
+                    <div class="result-item">
+                        <span class="label">Phishing URL:</span>
+                        <div class="copy-field">
+                            <input type="text" id="phishingUrl" readonly>
+                            <button class="copy-btn" onclick="copyText('phishingUrl')">📋 Copy</button>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">QR Code:</span>
+                        <div id="qrContainer" class="qr-container"></div>
+                        <button class="btn btn-small" onclick="downloadQR()">⬇ Download PNG</button>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Capture Server:</span>
+                        <span id="serverStatus" class="green">● Listening on port 8080</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Instructions:</span>
+                        <p class="instructions-text">1. Share the URL or QR code with the test subject<br>
+                        2. When they enter credentials, data appears below<br>
+                        3. Victim is redirected to the real site seamlessly</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Captured Data Section -->
+        <div class="captured-data">
+            <div class="corner-glow tl"></div>
+            <div class="corner-glow tr"></div>
+            <div class="corner-glow bl"></div>
+            <div class="corner-glow br"></div>
+            <h2>④ Real-Time Captured Credentials</h2>
+            <div class="data-table-container">
+                <table id="captureTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Timestamp</th>
+                            <th>Platform</th>
+                            <th>Username / Email</th>
+                            <th>Password</th>
+                            <th>IP Address</th>
+                            <th>User-Agent</th>
+                        </tr>
+                    </thead>
+                    <tbody id="captureBody">
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <span class="blink">Waiting for incoming connections...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="data-controls">
+                <button class="btn btn-small" onclick="clearCaptures()">🗑 Clear All</button>
+                <button class="btn btn-small" onclick="exportJSON()">📥 Export JSON</button>
+                <span id="captureCount" class="capture-count">Total: 0 captures</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CAMPAIGN HISTORY SECTION ===== -->
+    <div class="captured-data history-section">
+        <div class="corner-glow tl"></div>
+        <div class="corner-glow tr"></div>
+        <div class="corner-glow bl"></div>
+        <div class="corner-glow br"></div>
+        <h2>⑤ Campaign History</h2>
+        <div class="analytics-bar" id="analyticsBar">
+            <div class="analytics-card">
+                <span class="a-num" id="totalCampaigns">0</span>
+                <span class="a-label">Total Campaigns</span>
+            </div>
+            <div class="analytics-card">
+                <span class="a-num" id="totalCaptures">0</span>
+                <span class="a-label">Total Captures</span>
+            </div>
+            <div class="analytics-card">
+                <span class="a-num" id="uniquePlatforms">0</span>
+                <span class="a-label">Platforms Used</span>
+            </div>
+            <div class="analytics-card">
+                <span class="a-num" id="successRate">0%</span>
+                <span class="a-label">Success Rate</span>
+            </div>
+        </div>
+        <div class="history-list" id="historyList">
+            <div class="history-empty">No campaigns yet. Generate your first campaign!</div>
+        </div>
+        <div class="data-controls" style="margin-top: 12px;">
+            <button class="btn btn-small" onclick="clearHistory()">🗑 Clear History</button>
+            <button class="btn btn-small" onclick="generateReport()">📄 Generate Report</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="brand-icon">☠</span>
+                <span>PhantomCapture</span>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Launch Pad</a>
+                <a href="about.html">Team</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; Kashish Chopra</p>              <p>Mentor: Miss Riya Wadhwa</p>
+            <p>230309003583</p>
+        </div>
+    </footer>
+
+    <!-- Loader -->
+    <div id="cyberLoader" class="cyber-loader hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">INITIALIZING TEMPLATE...</div>
+    </div>
+
+    <script>
+        // ============================================
+        // 🎯 PHANTOMCAPTURE DASHBOARD — JAVASCRIPT
+        // ============================================
+
+        // ===== TARGET CONFIG =====
+        const targetConfig = {
+            instagram: {
+                name: 'Instagram', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#E4405F', fields: 2, redirect: 'https://www.instagram.com',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#E4405F"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>'
+            },
+            snapchat: {
+                name: 'Snapchat', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#FFFC00', fields: 2, redirect: 'https://www.snapchat.com',
+                icon: 'https://cdn.simpleicons.org/snapchat'
+            },
+            amazon: {
+                name: 'Amazon', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#FF9900', fields: 2, redirect: 'https://www.amazon.com',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#FF9900"><path d="M13.483 0a.43.43 0 0 0-.166.05L.766 6.334a.43.43 0 0 0-.236.39v10.553a.43.43 0 0 0 .236.39l12.55 6.283a.43.43 0 0 0 .39 0l12.55-6.283a.43.43 0 0 0 .236-.39V6.723a.43.43 0 0 0-.236-.39L13.65.05A.43.43 0 0 0 13.483 0zm-1.127 2.348l9.57 4.79-9.57 4.79-9.57-4.79 9.57-4.79zm-10.3 6.26l9.87 4.94v8.46l-9.87-4.94V8.608zm11.56 4.94l9.87-4.94v8.46l-9.87 4.94V13.55z"/></svg>'
+            },
+            flipkart: {
+                name: 'Flipkart', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#2874F0', fields: 2, redirect: 'https://www.flipkart.com',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#2874F0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.41-.88.03-.24.37-.49 1.02-.74 3.99-1.74 6.66-2.89 8.01-3.45 3.82-1.6 4.61-1.88 5.13-1.88.11 0 .37.03.53.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg>'
+            },
+            facebook: {
+                name: 'Facebook', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#1877F2', fields: 2, redirect: 'https://www.facebook.com',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>'
+            },
+            linkedin: {
+                name: 'LinkedIn', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#0A66C2', fields: 3, redirect: 'https://www.linkedin.com',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>'
+            },
+            netflix: {
+                name: 'Netflix', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#E50914', fields: 2, redirect: 'https://www.netflix.com',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#E50914"><path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24h-.038c-1.502 0-2.997.382-4.677.962zM9.278 0L.042 23.626c2.978-.594 5.925-1.277 8.903-1.962C6.899 13.627 5.208 7.252 5.034 0h4.244zm5.348 0c-.2 4.084-.372 8.165-.514 12.246 1.17 4.474 2.295 8.66 3.46 13.38 3.14-.586 6.28-1.272 9.42-1.96-.02-.003-6.49-20.627-6.51-20.666h-5.856z"/></svg>'
+            },
+            telegram: {
+                name: 'Telegram', subtitle: 'Login Page Clone • Ready to Deploy',
+                color: '#0088cc', fields: 2, redirect: 'https://web.telegram.org',
+                svg: '<svg viewBox="0 0 24 24" width="48" height="48" fill="#0088cc"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.24-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 7-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>'
+            }
+        };
+
+        // ===== MODAL =====
+        const modal = document.getElementById('targetModal');
+        let selectedPlatform = null;
+
+        function openModal(platform) {
+            const config = targetConfig[platform];
+            if (!config) return;
+            selectedPlatform = platform;
+
+            if (config.icon) {
+                document.getElementById('modalIcon').innerHTML = '<img src="' + config.icon + '" alt="' + config.name + '" style="width:48px;height:48px;">';
+            } else {
+                document.getElementById('modalIcon').innerHTML = config.svg;
+            }
+            document.getElementById('modalTitle').textContent = config.name;
+            document.getElementById('modalSubtitle').textContent = config.subtitle;
+            document.getElementById('modalFields').textContent = config.fields;
+            document.getElementById('modalStatus').textContent = '✓';
+            document.getElementById('modalCaptures').textContent = 
+                document.querySelectorAll('#captureBody tr:not(.empty-state)').length || 0;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function confirmTarget() {
+            if (!selectedPlatform) return;
+
+            document.querySelectorAll('.template-card').forEach(c => {
+                c.classList.remove('selected');
+                c.style.border = '';
+                c.style.boxShadow = '';
+            });
+
+            const card = document.querySelector(`.template-card[data-template="${selectedPlatform}"]`);
+            if (card) {
+                card.classList.add('selected');
+            }
+
+            document.getElementById('selectedTemplate').value = 
+                selectedPlatform.charAt(0).toUpperCase() + selectedPlatform.slice(1);
+
+            const config = targetConfig[selectedPlatform];
+            if (config) {
+                document.getElementById('redirectUrl').value = config.redirect;
+                document.getElementById('maskedUrl').value = config.name.toLowerCase() + '-login.verify-account.com';
+            }
+
+            closeModal();
+        }
+
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.addEventListener('click', function() {
+                openModal(this.dataset.template);
+            });
+        });
+
+        // ===== GENERATE CAMPAIGN =====
+        const loader = document.getElementById('cyberLoader');
+
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            const platform = document.getElementById('selectedTemplate').value;
+            const maskedUrl = document.getElementById('maskedUrl').value;
+            const redirectUrl = document.getElementById('redirectUrl').value;
+            const port = document.getElementById('serverPort').value;
+
+            if (platform === 'None Selected') {
+                alert('Please select a platform first!');
+                return;
+            }
+
+            this.disabled = true;
+            this.textContent = '⏳ Generating...';
+            loader.classList.remove('hidden');
+
+            fetch('http://127.0.0.1:8080/generate-campaign', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'platform=' + platform.toLowerCase() + 
+                      '&masked_url=' + encodeURIComponent(maskedUrl) + 
+                      '&redirect_url=' + encodeURIComponent(redirectUrl) + 
+                      '&port=' + port
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Server error: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('phishingUrl').value = data.phishing_url;
+
+                const qrContainer = document.getElementById('qrContainer');
+                qrContainer.innerHTML = '<img src="' + data.qr_code + '" style="max-width:200px;border-radius:8px;" alt="QR Code">';
+                
+                loader.classList.add('hidden');
+                this.disabled = false;
+                this.textContent = '▶ Generate Campaign';
+
+                document.getElementById('results').scrollIntoView({behavior: 'smooth'});
+                
+                // Update campaign history
+                addCampaignToHistory(platform, data.phishing_url);
+                updateAnalytics();
+            })
+            .catch(error => {
+                loader.classList.add('hidden');
+                alert('Error: ' + error.message + '\n\n➤ Is the Python server running? (python server.py)\n➤ Is port 8080 free?');
+                console.error(error);
+                this.disabled = false;
+                this.textContent = '▶ Generate Campaign';
+            });
+        });
+
+        // ===== UTILITY FUNCTIONS =====
+        function copyText(elementId) {
+            const input = document.getElementById(elementId);
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value).then(() => {
+                alert('✅ Link copied to clipboard!');
+            }).catch(() => {
+                document.execCommand('copy');
+                alert('✅ Link copied to clipboard!');
+            });
+        }
+
+        function downloadQR() {
+            const img = document.querySelector('#qrContainer img');
+            if (img) {
+                const link = document.createElement('a');
+                link.download = 'phantom_qr_code.png';
+                link.href = img.src;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                alert('Generate a campaign first to get a QR code!');
+            }
+        }
+
+        function clearCaptures() {
+            fetch('http://127.0.0.1:8080/clear-captures', {method: 'POST'})
+            .then(() => {
+                document.getElementById('captureBody').innerHTML = 
+                    '<tr><td colspan="7" class="empty-state"><span class="blink">Waiting for incoming connections...</span></td></tr>';
+                document.getElementById('captureCount').textContent = 'Total: 0 captures';
+                lastCaptureCount = 0;
+            });
+        }
+
+        function exportJSON() {
+            fetch('http://127.0.0.1:8080/get-captures')
+            .then(r => r.json())
+            .then(data => {
+                if (data.captures.length === 0) {
+                    alert('No captures to export!');
+                    return;
+                }
+                const blob = new Blob([JSON.stringify(data.captures, null, 2)], {type: 'application/json'});
+                const link = document.createElement('a');
+                link.download = 'phantom_captures_' + Date.now() + '.json';
+                link.href = URL.createObjectURL(blob);
+                link.click();
+                URL.revokeObjectURL(link.href);
+            });
+        }
+
+        // ===== REAL-TIME CAPTURE POLLING =====
+        let lastCaptureCount = 0;
+
+        function fetchCaptures() {
+            fetch('http://127.0.0.1:8080/get-captures')
+            .then(r => r.json())
+            .then(data => {
+                if (data.captures && data.captures.length > 0) {
+                    const tbody = document.getElementById('captureBody');
+                    const isNew = data.captures.length > lastCaptureCount;
+                    tbody.innerHTML = '';
+                    
+                    data.captures.forEach((c, i) => {
+                        const row = document.createElement('tr');
+                        if (isNew && i >= lastCaptureCount) {
+                            row.classList.add('capture-row-new');
+                        }
+                        row.innerHTML = `
+                            <td>${i + 1}</td>
+                            <td>${c.timestamp || 'Just now'}</td>
+                            <td>${c.platform || '-'}</td>
+                            <td>${c.username || '-'}</td>
+                            <td>${c.password || '-'}</td>
+                            <td>${c.ip || '-'}</td>
+                            <td>${(c.user_agent || '').substring(0, 30)}...</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                    
+                    document.getElementById('captureCount').textContent = `Total: ${data.captures.length} captures`;
+                    lastCaptureCount = data.captures.length;
+                    updateAnalytics();
+                }
+            })
+            .catch(() => {});
+        }
+
+        setInterval(fetchCaptures, 3000);
+
+        // ===== CAMPAIGN HISTORY =====
+        let campaignHistory = JSON.parse(localStorage.getItem('phantomHistory') || '[]');
+
+        function addCampaignToHistory(platform, url) {
+            campaignHistory.push({
+                platform: platform,
+                url: url,
+                timestamp: new Date().toISOString(),
+                status: 'Active'
+            });
+            localStorage.setItem('phantomHistory', JSON.stringify(campaignHistory));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (campaignHistory.length === 0) {
+                list.innerHTML = '<div class="history-empty">No campaigns yet. Generate your first campaign!</div>';
+                return;
+            }
+
+            list.innerHTML = campaignHistory.slice().reverse().map((c, i) => `
+                <div class="history-item">
+                    <div class="h-left">
+                        <div class="h-icon" style="background: ${getPlatformColor(c.platform)}20; color: ${getPlatformColor(c.platform)}">
+                            ${c.platform.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="h-info">
+                            <div class="h-name">${c.platform}</div>
+                            <div class="h-time">${new Date(c.timestamp).toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <span class="h-status">${c.status}</span>
+                </div>
+            `).join('');
+            updateAnalytics();
+        }
+
+        function getPlatformColor(platform) {
+            const colors = {
+                instagram: '#E4405F', snapchat: '#FFFC00', amazon: '#FF9900',
+                flipkart: '#2874F0', facebook: '#1877F2', linkedin: '#0A66C2',
+                netflix: '#E50914', telegram: '#0088cc'
+            };
+            return colors[platform.toLowerCase()] || '#00ff88';
+        }
+
+        function updateAnalytics() {
+            document.getElementById('totalCampaigns').textContent = campaignHistory.length;
+            document.getElementById('totalCaptures').textContent = lastCaptureCount;
+            document.getElementById('uniquePlatforms').textContent = new Set(campaignHistory.map(c => c.platform)).size;
+            const rate = campaignHistory.length > 0 
+                ? Math.round((lastCaptureCount / campaignHistory.length) * 100) 
+                : 0;
+            document.getElementById('successRate').textContent = rate + '%';
+        }
+
+        function clearHistory() {
+            if (confirm('Clear all campaign history?')) {
+                campaignHistory = [];
+                localStorage.setItem('phantomHistory', JSON.stringify(campaignHistory));
+                renderHistory();
+                updateAnalytics();
+            }
+        }
+
+        function generateReport() {
+            if (campaignHistory.length === 0 && lastCaptureCount === 0) {
+                alert('No data to generate a report. Run a campaign first!');
+                return;
+            }
+            // Simple report generation
+            const now = new Date().toLocaleString();
+            let reportHTML = `
+                <div class="report-header">
+                    <h2>📊 PHANTOMCAPTURE — CAMPAIGN REPORT</h2>
+                    <button class="report-close" onclick="closeReport()">✕</button>
+                </div>
+                <div class="report-body">
+                    <div class="report-meta">
+                        <div class="report-meta-item">
+                            <span class="label">Generated</span>
+                            <span class="value">${now}</span>
+                        </div>
+                        <div class="report-meta-item">
+                            <span class="label">Status</span>
+                            <span class="value" style="color: #00ff88;">● Active</span>
+                        </div>
+                        <div class="report-meta-item">
+                            <span class="label">Total Campaigns</span>
+                            <span class="value">${campaignHistory.length}</span>
+                        </div>
+                        <div class="report-meta-item">
+                            <span class="label">Total Captures</span>
+                            <span class="value">${lastCaptureCount}</span>
+                        </div>
+                    </div>
+                    <h3 style="color: #00ff88; font-family: monospace; letter-spacing: 1px;">CAMPAIGN LOG</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Platform</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${campaignHistory.slice().reverse().map((c, i) => `
+                                <tr>
+                                    <td>${i+1}</td>
+                                    <td>${c.platform}</td>
+                                    <td>${new Date(c.timestamp).toLocaleString()}</td>
+                                    <td style="color: #00ff88;">${c.status}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <p style="margin-top: 15px; color: #6b7a8f; font-size: 12px;">
+                        * Captured credentials are stored locally. Export JSON for full data.
+                    </p>
+                </div>
+                <div class="report-actions">
+                    <button class="btn" onclick="closeReport()">Close</button>
+                    <button class="btn primary" onclick="printReport()">🖨 Print Report</button>
+                </div>
+            `;
+
+            let overlay = document.querySelector('.report-modal-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'report-modal-overlay';
+                overlay.innerHTML = '<div class="report-modal">' + reportHTML + '</div>';
+                document.body.appendChild(overlay);
+            } else {
+                overlay.querySelector('.report-modal').innerHTML = reportHTML;
+            }
+            overlay.classList.add('active');
+        }
+
+        function closeReport() {
+            const overlay = document.querySelector('.report-modal-overlay');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // ===== THEME TOGGLE =====
+        let isDarkMode = localStorage.getItem('phantomTheme') !== 'light';
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('light-mode', !isDarkMode);
+
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+
+            icon.textContent = isDarkMode ? '☀️' : '🌙';
+            label.textContent = isDarkMode ? 'Light' : 'Dark';
+
+            localStorage.setItem('phantomTheme', isDarkMode ? 'dark' : 'light');
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved theme
+            if (localStorage.getItem('phantomTheme') === 'light') {
+                isDarkMode = false;
+                document.body.classList.add('light-mode');
+                document.getElementById('themeIcon').textContent = '🌙';
+                document.getElementById('themeLabel').textContent = 'Dark';
+            }
+            
+            // Load history
+            renderHistory();
+            updateAnalytics();
+        });
+    </script>
+</body>
+</html>

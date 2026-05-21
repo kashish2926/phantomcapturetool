@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhantomCapture | Team</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Fira+Code:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+                   CSS VARIABLES & THEMES
+                   ============================================ */
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #222240;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0b0;
+            --accent: #00ff88;
+            --accent-dim: rgba(0, 255, 136, 0.15);
+            --accent-glow: 0 0 30px rgba(0, 255, 136, 0.3);
+            --border: #2a2a3e;
+            --nav-bg: rgba(10, 10, 15, 0.95);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --terminal-bg: #0d0d14;
+            --terminal-border: #1a1a2e;
+            --gradient-1: linear-gradient(135deg, #00ff88, #00ccff);
+            --gradient-2: linear-gradient(135deg, #ff006e, #ffbe0b);
+            --gradient-3: linear-gradient(135deg, #7209b7, #3a0ca3);
+            --card-border: 1px solid rgba(0, 255, 136, 0.1);
+            --toggle-bg: #2a2a3e;
+            --scrollbar-track: #0a0a0f;
+            --scrollbar-thumb: #2a2a3e;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8f9fa;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555570;
+            --accent: #00b86b;
+            --accent-dim: rgba(0, 184, 107, 0.1);
+            --accent-glow: 0 0 30px rgba(0, 184, 107, 0.15);
+            --border: #e0e0e8;
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --terminal-bg: #ffffff;
+            --terminal-border: #e0e0e8;
+            --card-border: 1px solid rgba(0, 184, 107, 0.15);
+            --toggle-bg: #d0d0d8;
+            --scrollbar-track: #f0f2f5;
+            --scrollbar-thumb: #c0c0cc;
+        }
+
+        /* ============================================
+                   RESET & BASE
+                   ============================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', 'Fira Code', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+            min-height: 100vh;
+        }
+
+        /* ============================================
+                   SCAN CORNER BORDER
+                   ============================================ */
+        .scan-border {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9998;
+        }
+        .corner { position: absolute; width: 40px; height: 40px; border-color: var(--accent); }
+        .corner-t { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
+        .corner-r { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
+        .corner-b { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
+        .corner-l { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
+
+        /* ============================================
+                   PARTICLE CANVAS
+                   ============================================ */
+        #particleCanvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; opacity: 0.4; pointer-events: none;
+        }
+
+        /* ============================================
+                   MATRIX RAIN
+                   ============================================ */
+        .matrix-rain {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .matrix-rain span {
+            position: absolute; top: -20px;
+            color: var(--accent);
+            font-family: 'Share Tech Mono', monospace;
+            animation: matrix-fall linear infinite;
+            opacity: 0.15;
+        }
+        @keyframes matrix-fall {
+            0% { transform: translateY(-20px); opacity: 0.15; }
+            90% { opacity: 0.05; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        /* ============================================
+                   NAVIGATION
+                   ============================================ */
+        header { position: fixed; top: 0; width: 100%; z-index: 9999; padding: 0 20px; }
+        .navbar {
+            max-width: 1400px; margin: 12px auto; padding: 12px 28px;
+            background: var(--nav-bg); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 100px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: var(--shadow);
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 10px; font-family: 'Share Tech Mono', monospace; }
+        .brand-icon { font-size: 22px; color: var(--accent); text-shadow: var(--accent-glow); }
+        .brand-text {
+            font-size: 20px; font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links { display: flex; gap: 28px; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none;
+            font-size: 14px; font-weight: 500; letter-spacing: 0.5px;
+            position: relative; transition: color 0.3s ease;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 2px; background: var(--accent);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .status-indicator { display: flex; align-items: center; gap: 8px; }
+        .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 2s infinite;
+        }
+        .status-text { font-size: 12px; color: var(--text-secondary); font-family: 'Share Tech Mono', monospace; letter-spacing: 1px; }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent); }
+            50% { opacity: 0.5; box-shadow: 0 0 4px var(--accent); }
+        }
+
+        /* ============================================
+                   THEME TOGGLE
+                   ============================================ */
+        .theme-toggle {
+            display: flex; align-items: center; gap: 8px;
+            cursor: pointer; user-select: none;
+        }
+        .theme-toggle-icon { font-size: 16px; transition: transform 0.4s ease; color: var(--text-secondary); }
+        .theme-toggle:hover .theme-toggle-icon { transform: rotate(20deg); }
+        .toggle-switch {
+            width: 44px; height: 24px; background: var(--toggle-bg);
+            border-radius: 12px; position: relative;
+            transition: background 0.3s ease; border: 1px solid var(--border);
+        }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--accent); transition: transform 0.3s ease;
+        }
+        [data-theme="light"] .toggle-switch::after { transform: translateX(20px); }
+
+        /* ============================================
+                   GLOW LOADER
+                   ============================================ */
+        .glow-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+            background: var(--gradient-1); z-index: 99999;
+            animation: loader-sweep 2s ease-in-out infinite; opacity: 0.8;
+        }
+        @keyframes loader-sweep {
+            0% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ============================================
+                   ABOUT / CERTIFICATE SECTION
+                   ============================================ */
+        .about-page {
+            position: relative; z-index: 1;
+            min-height: 100vh;
+            padding: 140px 40px 60px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 22px;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 4px;
+            opacity: 0.8;
+        }
+        .page-subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        /* Certificate Container */
+        .certificate-container { position: relative; }
+        .certificate-border {
+            position: relative;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--accent), rgba(0, 204, 255, 0.5), var(--accent));
+            animation: borderGlow 4s ease-in-out infinite;
+        }
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        .certificate {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: 18px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            border: var(--card-border);
+        }
+        .certificate::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(circle at 20% 30%, var(--accent-dim), transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 204, 255, 0.03), transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Cert Header */
+        .cert-header {
+            text-align: center;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+        .cert-icon {
+            width: 60px; height: 60px; margin: 0 auto 16px;
+            border-radius: 16px;
+            background: var(--accent-dim);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; color: var(--accent);
+            border: 1px solid var(--border);
+        }
+        .cert-header h2 { font-size: 20px; font-weight: 600; color: var(--text-primary); letter-spacing: 1px; margin-bottom: 6px; }
+        .cert-header h3 {
+            font-size: 28px; font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .cert-subtitle { font-size: 13px; color: var(--text-secondary); max-width: 500px; margin: 0 auto; line-height: 1.5; }
+
+        /* Cert Body */
+        .cert-body { padding: 30px 0; }
+
+        /* Info Boxes */
+        .project-info-box, .institution-box, .students-box {
+            background: rgba(255,255,255,0.02);
+            border: var(--card-border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .project-info-box h3, .institution-box h3, .students-box h3 {
+            font-size: 15px; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .info-table { width: 100%; border-collapse: collapse; }
+        .info-table tr { border-bottom: 1px solid var(--border); }
+        .info-table tr:last-child { border-bottom: none; }
+        .info-table td { padding: 10px 8px; font-size: 13px; vertical-align: top; }
+        .info-table .label { color: var(--text-secondary); font-weight: 500; width: 180px; white-space: nowrap; }
+        .info-table .value { color: var(--text-primary); font-weight: 400; }
+
+        /* Student Cards */
+        .student-cards {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .student-card {
+            flex: 1;
+            background: rgba(0,0,0,0.2);
+            border: var(--card-border);
+            border-radius: 14px;
+            padding: 24px 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .student-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .student-card:hover::before { transform: scaleX(1); }
+        .student-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: var(--bg-card-hover);
+        }
+        .student-avatar {
+            width: 60px; height: 60px; margin: 0 auto 14px;
+            border-radius: 50%;
+            background: var(--accent-dim);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 700; color: var(--accent);
+            border: 2px solid rgba(0,255,136,0.2);
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .student-card h4 { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+        .student-detail { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; line-height: 1.4; }
+        .student-detail span { opacity: 0.6; }
+        .divider-line {
+            font-size: 24px;
+            color: var(--accent);
+            font-weight: 300;
+            opacity: 0.5;
+            padding: 0 4px;
+        }
+
+        /* Cert Footer */
+        .cert-footer {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        .cert-footer .seal {
+            width: 48px; height: 48px; margin: 0 auto 12px;
+            border-radius: 50%;
+            background: var(--accent-dim);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; color: var(--accent);
+            border: 1px solid rgba(0,255,136,0.2);
+        }
+        .cert-footer p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.5;
+            opacity: 0.7;
+        }
+
+        /* ============================================
+                   FOOTER
+                   ============================================ */
+        footer {
+            position: relative; z-index: 1;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 50px 40px 20px;
+            transition: background 0.4s ease;
+        }
+        .footer-content {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between;
+            align-items: flex-start; flex-wrap: wrap; gap: 30px;
+        }
+        .footer-brand { display: flex; align-items: center; gap: 10px; font-family: 'Share Tech Mono', monospace; font-size: 18px; font-weight: 700; }
+        .footer-brand .brand-icon { font-size: 20px; color: var(--accent); }
+        .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+        .footer-links a { color: var(--text-secondary); text-decoration: none; font-size: 14px; transition: color 0.3s ease; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-bottom {
+            max-width: 1400px; margin: 30px auto 0;
+            padding-top: 20px; border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .footer-bottom p { font-size: 12px; color: var(--text-secondary); opacity: 0.5; font-family: 'Share Tech Mono', monospace; }
+
+        /* ============================================
+                   RESPONSIVE
+                   ============================================ */
+        @media (max-width: 768px) {
+            .navbar { padding: 10px 16px; border-radius: 16px; margin: 8px auto; flex-wrap: wrap; gap: 10px; }
+            .nav-links { order: 3; width: 100%; justify-content: center; gap: 16px; }
+            .nav-links a { font-size: 12px; }
+            .status-indicator { display: none; }
+            .about-page { padding: 120px 20px 40px; }
+            .certificate { padding: 24px 16px; }
+            .cert-header h3 { font-size: 22px; }
+            .student-cards { flex-direction: column; }
+            .divider-line { transform: rotate(90deg); padding: 8px 0; }
+            .info-table .label { width: 130px; font-size: 12px; }
+            .info-table .value { font-size: 12px; }
+            .footer-content { flex-direction: column; align-items: center; text-align: center; }
+            .theme-toggle .toggle-switch { width: 36px; height: 20px; }
+            .theme-toggle .toggle-switch::after { width: 14px; height: 14px; }
+            [data-theme="light"] .toggle-switch::after { transform: translateX(16px); }
+        }
+        @media (max-width: 480px) {
+            .page-title { font-size: 18px; }
+            .cert-header h2 { font-size: 16px; }
+            .cert-header h3 { font-size: 18px; }
+        }
+
+        /* ============================================
+                   SCROLL ANIMATIONS
+                   ============================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Glow Loader -->
+    <div class="glow-loader"></div>
+
+    <!-- Scanning Corner Border -->
+    <div class="scan-border">
+        <div class="corner corner-t"></div>
+        <div class="corner corner-r"></div>
+        <div class="corner corner-b"></div>
+        <div class="corner corner-l"></div>
+    </div>
+
+    <!-- Particle Background Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Matrix Rain -->
+    <div class="matrix-rain" id="matrixRain"></div>
+
+    <!-- Navigation -->
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="brand-icon">☠</span>
+                <span class="brand-text">PhantomCapture</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Launch Pad</a>
+                <a href="about.html" class="active">Team</a>
+            </div>
+            <div class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+                <div class="toggle-switch"></div>
+            </div>
+            <div class="status-indicator">
+                <span class="dot"></span>
+                <span class="status-text">SYSTEM READY</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <section class="about-page">
+        <h1 class="page-title">// ABOUT_THE_TEAM</h1>
+        <p class="page-subtitle">Project PhantomCapture — Security Assessment Suite</p>
+
+        <div class="certificate-container reveal">
+            <div class="certificate-border">
+                <div class="certificate">
+                    <!-- Header -->
+                    <div class="cert-header">
+                        <div class="cert-icon">☠</div>
+                        <h2>Project Completion</h2>
+                        <h3>PhantomCapture</h3>
+                        <p class="cert-subtitle">Advanced Security Awareness & Social Engineering Assessment Platform</p>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="cert-body">
+                        <!-- Project Info -->
+                        <div class="project-info-box">
+                            <h3>📋 Project Information</h3>
+                            <table class="info-table">
+                                <tr>
+                                    <td class="label">Project Title</td>
+                                    <td class="value">PhantomCapture — Advanced Security Awareness & Social Engineering Assessment Suite</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Project Type</td>
+                                    <td class="value">Cybersecurity — Social Engineering & Phishing Simulation Framework</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Duration</td>
+                                    <td class="value">6 Months Industrial Training</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Session</td>
+                                    <td class="value">2026</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Students -->
+                        <div class="students-box">
+                            <h3>👥 Submitted By</h3>
+                            <div class="student-cards">
+                                <div class="student-card">
+                                    <div class="student-avatar">KC</div>
+                                    <h4>Kashish Chopra</h4>
+                                    <h4>Lead Developer</h4>
+                                    <p class="student-detail"><span>Registration No:</span> 230309003583</p>
+                                    <p class="student-detail"><span>Course:</span> Information Technology (Cyber Security)</p>
+                                    <p class="student-detail"><span>Semester:</span> 6th Semester</p>
+                                </div>
+                                <div class="divider-line">+</div>
+                                <div class="student-card">
+                                    <div class="student-avatar">PR</div>
+                                    <h4>Phalguni Rehal</h4>
+                                    <h4>Co-Developer</h4>   
+                                    <p class="student-detail"><span>Registration No:</span> 230309003586</p>
+                                    <p class="student-detail"><span>Course:</span> Information Technology (Cyber Security)</p>
+                                    <p class="student-detail"><span>Semester:</span> 6th Semester</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Institution -->
+                        <div class="institution-box">
+                            <h3>🏛 Institutional Details</h3>
+                            <table class="info-table">
+                                <tr>
+                                    <td class="label">College / University</td>
+                                    <td class="value">Government Polytechnic College, Jalandhar</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Department</td>
+                                    <td class="value">Department of Information Technology</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Industrial Training Centre</td>
+                                    <td class="value">O7 Services, Jalandhar</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">College Mentor</td>
+                                    <td class="value">Mrs. Navneet Kaur Randhawa</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Industry Mentor</td>
+                                    <td class="value">Miss Riya Wadhwa</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Training Duration</td>
+                                    <td class="value">January 2026 — June 2026 (6 Months)</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Submission Date</td>
+                                    <td class="value">June 2026</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="cert-footer">
+                        <div class="seal">☠</div>
+                        <p>This project is submitted in partial fulfillment of the 6-Month Industrial Training Program in Cyber Security</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="brand-icon">☠</span>
+                <span>PhantomCapture</span>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Launch Pad</a>
+                <a href="about.html">Team</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; Kashish Chopra</p>            <p>Government Polytechnic Collge,Jalandhar</p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // THEME TOGGLE
+        // ============================================
+        (function() {
+            const toggle = document.getElementById('themeToggle');
+            const icon = document.getElementById('themeIcon');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const saved = localStorage.getItem('phantom-theme');
+            let theme = saved || (prefersDark ? 'dark' : 'light');
+            applyTheme(theme);
+            toggle.addEventListener('click', function() {
+                theme = theme === 'dark' ? 'light' : 'dark';
+                applyTheme(theme);
+                localStorage.setItem('phantom-theme', theme);
+            });
+            function applyTheme(t) {
+                document.documentElement.setAttribute('data-theme', t);
+                icon.textContent = t === 'dark' ? '🌙' : '☀️';
+            }
+        })();
+
+        // ============================================
+        // PARTICLE CANVAS
+        // ============================================
+        (function() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let w, h;
+            function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+            resize();
+            window.addEventListener('resize', resize);
+            const count = 80;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * w, y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6,
+                    r: Math.random() * 2 + 0.5, alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                const color = isLight ? '#00b86b' : '#00ff88';
+                for (let p of particles) {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+                    if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = color; ctx.globalAlpha = p.alpha; ctx.fill();
+                }
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 140) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = color;
+                            ctx.globalAlpha = 0.08 * (1 - dist / 140);
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // ============================================
+        // MATRIX RAIN
+        // ============================================
+        (function() {
+            const container = document.getElementById('matrixRain');
+            const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            const count = 60;
+            for (let i = 0; i < count; i++) {
+                const span = document.createElement('span');
+                span.textContent = chars[Math.floor(Math.random() * chars.length)];
+                span.style.left = Math.random() * 100 + '%';
+                span.style.fontSize = (Math.random() * 8 + 10) + 'px';
+                span.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                span.style.animationDelay = (Math.random() * 6) + 's';
+                span.style.opacity = Math.random() * 0.4 + 0.1;
+                container.appendChild(span);
+            }
+        })();
+
+        // ============================================
+        // SCROLL REVEAL
+        // ============================================
+        (function() {
+            const reveals = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.15 });
+            reveals.forEach(el => observer.observe(el));
+        })();
+    </script>
+</body>
+</html>
